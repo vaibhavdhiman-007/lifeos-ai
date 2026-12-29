@@ -1,0 +1,6 @@
+{
+  "name": "LifeOS AI",
+  "description": "Your Personal AI Operating System — chat with Gemini, run RAG over documents, manage tasks and calendar, orchestrate AI agents, and track productivity.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

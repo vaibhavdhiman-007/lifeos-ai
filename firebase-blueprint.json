@@ -1,0 +1,618 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Profile",
+      "description": "Authenticated user profile and AI workspace preferences",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 254 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "accentPreset": { "type": "string", "enum": ["aurora", "ocean", "nebula", "emerald"] },
+        "aiModel": { "type": "string", "enum": ["gemini-helium", "gemini-3.5-flash-lite"] },
+        "responseStyle": { "type": "string", "enum": ["concise", "balanced", "detailed"] },
+        "memoryEnabled": { "type": "boolean" },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "dailyFocusGoal": { "type": "number" },
+        "dashboardLayout": { "type": "array" },
+        "hiddenWidgets": { "type": "array" },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["uid", "displayName", "email", "theme", "aiModel", "responseStyle", "memoryEnabled", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "AI Chat Assistant conversation thread",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "model": { "type": "string", "maxLength": 64 },
+        "documentId": { "type": "string", "maxLength": 128 },
+        "documentName": { "type": "string", "maxLength": 255 },
+        "lastMessagePreview": { "type": "string", "maxLength": 300 },
+        "messageCount": { "type": "number" },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["title", "model", "lastMessagePreview", "messageCount", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Single message inside a conversation thread",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "maxLength": 24000 },
+        "citations": { "type": "array" },
+        "suggestedActions": { "type": "array" },
+        "createdAt": { "type": "object" }
+      },
+      "required": ["role", "content", "createdAt"]
+    },
+    "Memory": {
+      "title": "Memory",
+      "description": "Persistent personal fact, preference, goal, or workflow remembered by the AI",
+      "type": "object",
+      "properties": {
+        "content": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "enum": ["preference", "goal", "fact", "workflow"] },
+        "importance": { "type": "number" },
+        "source": { "type": "string", "maxLength": 120 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["content", "category", "importance", "source", "active", "createdAt", "updatedAt"]
+    },
+    "DocumentRecord": {
+      "title": "DocumentRecord",
+      "description": "Uploaded document metadata for RAG indexing",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 255 },
+        "mimeType": { "type": "string", "maxLength": 120 },
+        "sizeBytes": { "type": "number" },
+        "chunkCount": { "type": "number" },
+        "pageCount": { "type": "number" },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["processing", "indexed", "failed"] },
+        "vectorBackend": { "type": "string", "enum": ["qdrant", "firestore"] },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["name", "mimeType", "sizeBytes", "chunkCount", "pageCount", "summary", "status", "vectorBackend", "createdAt", "updatedAt"]
+    },
+    "DocumentChunk": {
+      "title": "DocumentChunk",
+      "description": "Extracted text chunk with compact embedding vector for semantic search",
+      "type": "object",
+      "properties": {
+        "documentId": { "type": "string", "maxLength": 128 },
+        "documentName": { "type": "string", "maxLength": 255 },
+        "chunkIndex": { "type": "number" },
+        "pageNumber": { "type": "number" },
+        "text": { "type": "string", "maxLength": 4000 },
+        "embedding": { "type": "array" },
+        "createdAt": { "type": "object" }
+      },
+      "required": ["documentId", "documentName", "chunkIndex", "pageNumber", "text", "embedding", "createdAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Kanban task item",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["todo", "in_progress", "completed"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "category": { "type": "string", "maxLength": 64 },
+        "focusMinutes": { "type": "number" },
+        "source": { "type": "string", "maxLength": 64 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "urgent": { "type": "boolean" },
+        "important": { "type": "boolean" },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["title", "description", "status", "priority", "category", "createdAt", "updatedAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Scheduled calendar event",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "date": { "type": "string", "maxLength": 16, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "startTime": { "type": "string", "maxLength": 16 },
+        "endTime": { "type": "string", "maxLength": 16 },
+        "color": { "type": "string", "enum": ["violet", "blue", "emerald", "amber", "rose"] },
+        "location": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["title", "date", "startTime", "endTime", "color", "createdAt", "updatedAt"]
+    },
+    "AgentConfig": {
+      "title": "AgentConfig",
+      "description": "Configuration for a specialized AI agent",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "enum": ["planner", "research", "document", "productivity"] },
+        "name": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 400 },
+        "enabled": { "type": "boolean" },
+        "maxRetries": { "type": "number" },
+        "requiresApproval": { "type": "boolean" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["key", "name", "description", "enabled", "maxRetries", "requiresApproval", "updatedAt"]
+    },
+    "AgentRun": {
+      "title": "AgentRun",
+      "description": "Execution trace and state for a supervised AI agent run",
+      "type": "object",
+      "properties": {
+        "agentKey": { "type": "string", "enum": ["planner", "research", "document", "productivity", "supervisor"] },
+        "goal": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["running", "awaiting_approval", "completed", "failed", "cancelled"] },
+        "steps": { "type": "array" },
+        "output": { "type": "string", "maxLength": 12000 },
+        "retryCount": { "type": "number" },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["agentKey", "goal", "status", "steps", "output", "retryCount", "createdAt", "updatedAt"]
+    },
+    "Approval": {
+      "title": "Approval",
+      "description": "Human-in-the-loop approval request before consequential AI mutations",
+      "type": "object",
+      "properties": {
+        "runId": { "type": "string", "maxLength": 128 },
+        "agentKey": { "type": "string", "enum": ["planner", "research", "document", "productivity", "supervisor"] },
+        "actionType": { "type": "string", "enum": ["create_task", "create_event", "save_memory"] },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "payload": { "type": "object" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["runId", "agentKey", "actionType", "title", "description", "payload", "status", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User workspace notification",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 500 },
+        "type": { "type": "string", "enum": ["info", "success", "warning", "approval"] },
+        "read": { "type": "boolean" },
+        "link": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "object" }
+      },
+      "required": ["title", "message", "type", "read", "createdAt"]
+    },
+    "Integration": {
+      "title": "Integration",
+      "description": "External service connector preference",
+      "type": "object",
+      "properties": {
+        "provider": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["connected", "disconnected"] },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["provider", "name", "description", "status", "updatedAt"]
+    },
+    "LearningItem": {
+      "title": "LearningItem",
+      "description": "Saved AI-generated study notes, quizzes, flashcards, presentations, study plans, or explanations",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["notes", "quiz", "flashcards", "explain", "presentation", "study_plan", "mind_map", "exam_prep", "adaptive", "coding_tutor", "knowledge_gaps"] },
+        "title": { "type": "string", "maxLength": 200 },
+        "sourceDocName": { "type": "string", "maxLength": 255 },
+        "style": { "type": "string", "maxLength": 64 },
+        "content": { "type": "object" },
+        "createdAt": { "type": "object" }
+      },
+      "required": ["kind", "title", "content", "createdAt"]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "Smart note with tags, AI summary, and extracted action items",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "content": { "type": "string", "maxLength": 16000 },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "tags": { "type": "array" },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["title", "content", "tags", "pinned", "createdAt", "updatedAt"]
+    },
+    "Goal": {
+      "title": "Goal",
+      "description": "Personal goal with target date, category, milestones, and AI coaching advice",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "category": { "type": "string", "maxLength": 64 },
+        "targetDate": { "type": "string", "maxLength": 16, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "status": { "type": "string", "enum": ["active", "completed", "paused"] },
+        "milestones": { "type": "array" },
+        "coachAdvice": { "type": "string", "maxLength": 3000 },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["title", "description", "category", "status", "milestones", "createdAt", "updatedAt"]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "Daily or weekly habit tracker with completion dates and optional reminder time",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 64 },
+        "frequency": { "type": "string", "enum": ["daily", "weekly"] },
+        "reminderTime": { "type": "string", "maxLength": 16 },
+        "color": { "type": "string", "enum": ["violet", "blue", "cyan", "emerald", "amber", "rose"] },
+        "completedDates": { "type": "array" },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["name", "category", "frequency", "color", "completedDates", "createdAt", "updatedAt"]
+    },
+    "FocusSession": {
+      "title": "FocusSession",
+      "description": "Completed Pomodoro or deep work focus session log",
+      "type": "object",
+      "properties": {
+        "taskTitle": { "type": "string", "maxLength": 200 },
+        "durationMinutes": { "type": "number" },
+        "mode": { "type": "string", "enum": ["focus", "short_break", "long_break"] },
+        "date": { "type": "string", "maxLength": 16, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "completedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "object" }
+      },
+      "required": ["taskTitle", "durationMinutes", "mode", "date", "completedAt", "createdAt"]
+    },
+    "Meeting": {
+      "title": "Meeting",
+      "description": "Meeting transcript, AI summary, key decisions, and extracted action items",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "date": { "type": "string", "maxLength": 16, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "transcript": { "type": "string", "maxLength": 24000 },
+        "summary": { "type": "string", "maxLength": 4000 },
+        "decisions": { "type": "array" },
+        "actionItems": { "type": "array" },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["title", "date", "transcript", "summary", "decisions", "actionItems", "createdAt", "updatedAt"]
+    },
+    "ResearchSource": {
+      "title": "ResearchSource",
+      "description": "Saved research source with collection tag, URL, notes, and excerpt",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 240 },
+        "url": { "type": "string", "maxLength": 1000 },
+        "collection": { "type": "string", "maxLength": 80 },
+        "excerpt": { "type": "string", "maxLength": 2000 },
+        "notes": { "type": "string", "maxLength": 4000 },
+        "tags": { "type": "array" },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["title", "collection", "excerpt", "notes", "tags", "createdAt", "updatedAt"]
+    },
+    "Workflow": {
+      "title": "Workflow",
+      "description": "Visual AI workflow automation definition",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 600 },
+        "enabled": { "type": "boolean" },
+        "requiresApproval": { "type": "boolean" },
+        "recurrence": { "type": "string", "enum": ["manual", "daily", "weekly", "monthly"] },
+        "nextRunDate": { "type": "string", "maxLength": 16 },
+        "steps": { "type": "array" },
+        "lastRunOutput": { "type": "string", "maxLength": 8000 },
+        "lastRunAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["name", "description", "enabled", "requiresApproval", "steps", "createdAt", "updatedAt"]
+    },
+    "FinanceTransaction": {
+      "title": "FinanceTransaction",
+      "description": "Personal income or expense entry",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "amount": { "type": "number" },
+        "category": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 240 },
+        "date": { "type": "string", "maxLength": 16, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "createdAt": { "type": "object" }
+      },
+      "required": ["type", "amount", "category", "description", "date", "createdAt"]
+    },
+    "FinanceBudget": {
+      "title": "FinanceBudget",
+      "description": "Monthly spending cap for a finance category",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "maxLength": 64 },
+        "monthlyLimit": { "type": "number" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["category", "monthlyLimit", "updatedAt"]
+    },
+    "DailyBriefing": {
+      "title": "DailyBriefing",
+      "description": "Saved AI-generated personalized daily briefing",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "maxLength": 16, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "content": { "type": "string", "maxLength": 6000 },
+        "focusPriority": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "object" }
+      },
+      "required": ["date", "content", "createdAt"]
+    },
+    "InboxItem": {
+      "title": "InboxItem",
+      "description": "Smart Inbox captured item pending AI triage",
+      "type": "object",
+      "properties": {
+        "content": { "type": "string", "maxLength": 4000 },
+        "source": { "type": "string", "enum": ["manual", "email", "voice", "clip", "command"] },
+        "status": { "type": "string", "enum": ["unprocessed", "triaged", "archived"] },
+        "suggestedCategory": { "type": "string", "maxLength": 64 },
+        "suggestedPriority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "suggestedAction": { "type": "string", "enum": ["task", "note", "memory", "event", "archive"] },
+        "summary": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["content", "source", "status", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Multi-task project workspace with AI strategy",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["active", "planning", "paused", "completed"] },
+        "color": { "type": "string", "enum": ["violet", "blue", "cyan", "emerald", "amber", "rose"] },
+        "targetDate": { "type": "string", "maxLength": 16 },
+        "aiSummary": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["name", "description", "status", "color", "createdAt", "updatedAt"]
+    },
+    "Decision": {
+      "title": "Decision",
+      "description": "AI Decision Journal record with options, confidence, and bias audit",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "context": { "type": "string", "maxLength": 3000 },
+        "options": { "type": "array" },
+        "chosenOption": { "type": "string", "maxLength": 240 },
+        "expectedOutcome": { "type": "string", "maxLength": 1500 },
+        "confidence": { "type": "number" },
+        "status": { "type": "string", "enum": ["open", "reviewed"] },
+        "reviewDate": { "type": "string", "maxLength": 16 },
+        "actualOutcome": { "type": "string", "maxLength": 1500 },
+        "aiAnalysis": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["title", "context", "options", "chosenOption", "expectedOutcome", "confidence", "status", "createdAt", "updatedAt"]
+    },
+    "TimeLog": {
+      "title": "TimeLog",
+      "description": "Tracked work session duration entry",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 64 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "durationMinutes": { "type": "number" },
+        "date": { "type": "string", "maxLength": 16 },
+        "billable": { "type": "boolean" },
+        "createdAt": { "type": "object" }
+      },
+      "required": ["label", "category", "durationMinutes", "date", "createdAt"]
+    },
+    "Template": {
+      "title": "Template",
+      "description": "Reusable personal task, note, or project template",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 160 },
+        "kind": { "type": "string", "enum": ["task", "note", "project"] },
+        "category": { "type": "string", "maxLength": 64 },
+        "content": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "object" }
+      },
+      "required": ["name", "kind", "category", "content", "createdAt"]
+    },
+    "WeeklyReview": {
+      "title": "WeeklyReview",
+      "description": "Saved weekly AI executive review",
+      "type": "object",
+      "properties": {
+        "weekStart": { "type": "string", "maxLength": 16 },
+        "weekEnd": { "type": "string", "maxLength": 16 },
+        "content": { "type": "string", "maxLength": 8000 },
+        "metricsSummary": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "object" }
+      },
+      "required": ["weekStart", "weekEnd", "content", "metricsSummary", "createdAt"]
+    },
+    "MarketplaceAgent": {
+      "title": "MarketplaceAgent",
+      "description": "Installed specialist agent preset from Agent Marketplace",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "systemPrompt": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 64 },
+        "installed": { "type": "boolean" },
+        "createdAt": { "type": "object" }
+      },
+      "required": ["slug", "name", "role", "description", "systemPrompt", "category", "installed", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/Profile" },
+      "description": "Private user profile and workspace preferences"
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "User AI chat conversations"
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages belonging to a user conversation"
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/Memory" },
+      "description": "Long-term personal memories"
+    },
+    "/users/{userId}/documents/{documentId}": {
+      "schema": { "$ref": "#/entities/DocumentRecord" },
+      "description": "Uploaded document records"
+    },
+    "/users/{userId}/documentChunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/DocumentChunk" },
+      "description": "Vector-indexed document chunks"
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "User Kanban tasks"
+    },
+    "/users/{userId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "User calendar events"
+    },
+    "/users/{userId}/agents/{agentId}": {
+      "schema": { "$ref": "#/entities/AgentConfig" },
+      "description": "User AI agent configurations"
+    },
+    "/users/{userId}/agentRuns/{runId}": {
+      "schema": { "$ref": "#/entities/AgentRun" },
+      "description": "AI agent execution logs"
+    },
+    "/users/{userId}/approvals/{approvalId}": {
+      "schema": { "$ref": "#/entities/Approval" },
+      "description": "Human approval queue for AI actions"
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User notifications"
+    },
+    "/users/{userId}/integrations/{integrationId}": {
+      "schema": { "$ref": "#/entities/Integration" },
+      "description": "Integration settings"
+    },
+    "/users/{userId}/learningItems/{itemId}": {
+      "schema": { "$ref": "#/entities/LearningItem" },
+      "description": "Saved study artifacts"
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/Note" },
+      "description": "Smart notes"
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/Goal" },
+      "description": "Personal goals and milestones"
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/Habit" },
+      "description": "Habits and daily streaks"
+    },
+    "/users/{userId}/focusSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/FocusSession" },
+      "description": "Focus Mode Pomodoro sessions"
+    },
+    "/users/{userId}/meetings/{meetingId}": {
+      "schema": { "$ref": "#/entities/Meeting" },
+      "description": "Meeting transcripts and action items"
+    },
+    "/users/{userId}/researchSources/{sourceId}": {
+      "schema": { "$ref": "#/entities/ResearchSource" },
+      "description": "Research workspace sources"
+    },
+    "/users/{userId}/workflows/{workflowId}": {
+      "schema": { "$ref": "#/entities/Workflow" },
+      "description": "Visual AI workflow automations"
+    },
+    "/users/{userId}/financeTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/FinanceTransaction" },
+      "description": "Income and expense transactions"
+    },
+    "/users/{userId}/financeBudgets/{budgetId}": {
+      "schema": { "$ref": "#/entities/FinanceBudget" },
+      "description": "Category monthly budgets"
+    },
+    "/users/{userId}/briefings/{briefingId}": {
+      "schema": { "$ref": "#/entities/DailyBriefing" },
+      "description": "AI daily briefings"
+    },
+    "/users/{userId}/inboxItems/{itemId}": {
+      "schema": { "$ref": "#/entities/InboxItem" },
+      "description": "Smart Inbox captured items"
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Project workspaces"
+    },
+    "/users/{userId}/decisions/{decisionId}": {
+      "schema": { "$ref": "#/entities/Decision" },
+      "description": "AI Decision Journal entries"
+    },
+    "/users/{userId}/timeLogs/{logId}": {
+      "schema": { "$ref": "#/entities/TimeLog" },
+      "description": "Time tracking logs"
+    },
+    "/users/{userId}/templates/{templateId}": {
+      "schema": { "$ref": "#/entities/Template" },
+      "description": "Personal reusable templates"
+    },
+    "/users/{userId}/weeklyReviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/WeeklyReview" },
+      "description": "Saved weekly AI reviews"
+    },
+    "/users/{userId}/marketplaceAgents/{agentId}": {
+      "schema": { "$ref": "#/entities/MarketplaceAgent" },
+      "description": "Installed marketplace specialist agents"
+    }
+  }
+}
